@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  unit        String   @default("Stück")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  inventory   InventoryEntry[]
+  pricePoints MarketPrice[]
+  production  ProductionLine[]
+}
+
+model InventoryEntry {
+  id          String   @id @default(cuid())
+  resourceId  String
+  quantity    Decimal  @db.Decimal(18, 3)
+  recordedAt  DateTime @default(now())
+  source      String   @default("manual")
+  resource    Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  @@index([resourceId, recordedAt])
+}
+
+model Building {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  level       Int      @default(1)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  production  ProductionLine[]
+}
+
+model ProductionLine {
+  id              String   @id @default(cuid())
+  buildingId      String
+  resourceId      String
+  direction       String   // output | input
+  quantityPerHour Decimal  @db.Decimal(18, 4)
+  building        Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  resource        Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  @@index([buildingId])
+  @@index([resourceId])
+}
+
+model MarketPrice {
+  id          String   @id @default(cuid())
+  resourceId  String
+  buyPrice    Decimal? @db.Decimal(18, 4)
+  sellPrice   Decimal? @db.Decimal(18, 4)
+  recordedAt  DateTime @default(now())
+  source      String   @default("manual")
+  resource    Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  @@index([resourceId, recordedAt])
+}
+
+model UpgradePlan {
+  id          String   @id @default(cuid())
+  buildingKey String
+  fromLevel   Int
+  toLevel     Int
+  status      String   @default("planned")
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String   // user | assistant | tool
+  content   String
+  createdAt DateTime @default(now())
+  @@index([sessionId, createdAt])
+}
