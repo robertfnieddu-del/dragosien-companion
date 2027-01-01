@@ -1,8 +1,11 @@
 {
   "name": "dragosien-companion",
   "private": true,
-  "version": "0.1.0",
-  "workspaces": ["apps/*", "packages/*"],
+  "version": "0.2.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "concurrently -n web,api -c cyan,green \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "npm --workspace @dragosien/web run dev",
@@ -11,5 +14,8 @@
     "db:generate": "npm --workspace @dragosien/api run db:generate",
     "db:migrate": "npm --workspace @dragosien/api run db:migrate"
   },
-  "devDependencies": {"concurrently": "^9.1.2", "typescript": "^5.7.3"}
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
 }

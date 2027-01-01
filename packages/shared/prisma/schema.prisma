@@ -22,11 +22,17 @@ model Resource {
 model InventoryEntry {
   id          String   @id @default(cuid())
   resourceId  String
-  quantity    Decimal  @db.Decimal(18, 3)
-  recordedAt  DateTime @default(now())
-  source      String   @default("manual")
-  resource    Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  quantity         Decimal  @db.Decimal(18, 3)
+  previousQuantity Decimal? @db.Decimal(18, 3)
+  delta            Decimal? @db.Decimal(18, 3)
+  recordedAt       DateTime @default(now())
+  source           String   @default("manual") // manual | import
+  note             String?
+  importBatchId    String?
+  resource         Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
   @@index([resourceId, recordedAt])
+  @@index([source, recordedAt])
+  @@index([importBatchId])
 }
 
 model Building {
