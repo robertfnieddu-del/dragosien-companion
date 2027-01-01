@@ -1,0 +1,30 @@
+
+name: Extract Companion ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          mkdir -p /tmp/companion
+          unzip -q dragosien-companion-v0.1.0.zip -d /tmp/companion
+          cp -a /tmp/companion/dragosien-companion/. .
+          rm dragosien-companion-v0.1.0.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Dragosien Companion source"
+          git push
